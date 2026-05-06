@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Gestión de Datos - RPG Solutions</title>
+  <style>
+    :root {
+      --bg: #eef3ff;
+      --panel: rgba(255,255,255,0.82);
+      --panel-strong: #ffffff;
+      --text: #1f2a44;
+      --muted: #6b7a99;
+      --primary: #4f7dd5;
+      --primary-dark: #315cb3;
+      --primary-soft: #dfe9ff;
+      --success: #2c9b6a;
+      --warning: #e08a1e;
+      --danger: #d95a5a;
+      --border: rgba(70, 92, 150, 0.16);
+      --shadow: 0 18px 40px rgba(29, 54, 104, 0.12);
+      --radius: 22px;
+      --sidebar: #20345e;
+      --sidebar-light: #2b457b;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(136, 171, 255, 0.35), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(129, 193, 255, 0.35), transparent 30%),
+        linear-gradient(180deg, #f7f9ff 0%, #e9efff 100%);
+      color: var(--text);
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; border: 0; }
+    .hidden { display: none !important; }
+
+    /* LOGIN */
+    .auth-wrap {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .auth-card {
+      width: min(980px, 100%);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 0;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.55);
+    }
+    .auth-brand {
+      padding: 56px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.36), transparent 25%),
+        linear-gradient(135deg, #3c67bf 0%, #88aef4 100%);
+      color: white;
+      position: relative;
+      min-height: 560px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 0.2px;
+    }
+    .logo-mark {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.18);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25);
+    }
+    .auth-brand h1 {
+      font-size: clamp(2rem, 5vw, 3.7rem);
+      line-height: 1.05;
+      margin: 0 0 12px;
+      max-width: 12ch;
+    }
+    .auth-brand p {
+      max-width: 52ch;
+      line-height: 1.6;
+      margin: 0;
+      font-size: 1.02rem;
+      opacity: 0.95;
+    }
+    .auth-brand .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.2);
+      font-size: 0.92rem;
+    }
+    .auth-form {
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: rgba(255,255,255,0.88);
+    }
+    .panel-title {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+    .panel-subtitle {
+      margin: 0 0 28px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .input {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(49, 92, 179, 0.18);
+      background: white;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+    .input:focus {
+      border-color: rgba(79, 125, 213, 0.7);
+      box-shadow: 0 0 0 4px rgba(79, 125, 213, 0.12);
+      transform: translateY(-1px);
+    }
+    .auth-actions {
+      margin-top: 24px;
+      display: grid;
+      gap: 14px;
+    }
+    .btn {
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 0;
+      font-weight: 700;
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s, background 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      box-shadow: 0 12px 22px rgba(49, 92, 179, 0.25);
+    }
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+    .auth-footer {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .link-btn {
+      background: transparent;
+      color: var(--primary-dark);
+      padding: 0;
+      text-decoration: underline;
+      font-weight: 700;
+    }
+
+    /* APP */
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+    }
+    .sidebar {
+      background: linear-gradient(180deg, var(--sidebar) 0%, #17274a 100%);
+      color: white;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      box-shadow: 14px 0 28px rgba(20, 33, 59, 0.12);
+    }
+    .sidebar .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .brand-mini .logo-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.14);
+    }
+    .brand-mini strong { display: block; font-size: 0.98rem; }
+    .brand-mini span { color: rgba(255,255,255,0.75); font-size: 0.85rem; }
+    .nav {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .nav button {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: transparent;
+      color: rgba(255,255,255,0.84);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+    }
+    .nav button:hover, .nav button.active {
+      background: rgba(255,255,255,0.12);
+      color: white;
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.88);
+      line-height: 1.45;
+      font-size: 0.92rem;
+    }
+
+    .main {
+      padding: 18px;
+    }
+    .topbar {
+      background: rgba(255,255,255,0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.56);
+      box-shadow: var(--shadow);
+      border-radius: 22px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .topbar .title-block h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+    .topbar .title-block p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .topbar .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: rgba(79, 125, 213, 0.1);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 0.24s ease;
+    }
+    .page.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: rgba(255,255,255,0.84);
+      border: 1px solid rgba(255,255,255,0.8);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card.soft {
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(248,251,255,0.9));
+    }
+    .hero {
+      margin-bottom: 18px;
+      padding: 24px;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: center;
+    }
+    .hero h3 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+    }
+    .hero p { margin: 0; color: var(--muted); line-height: 1.55; }
+    .status-row {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .status {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .status.ok { background: rgba(44,155,106,0.12); color: var(--success); }
+    .status.info { background: rgba(79,125,213,0.12); color: var(--primary-dark); }
+    .status.warn { background: rgba(224,138,30,0.12); color: var(--warning); }
+
+    .feature-card {
+      text-align: center;
+      padding: 22px 16px;
+      min-height: 176px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    .feature-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 22px 42px rgba(29,54,104,0.15);
+    }
+    .feature-card .icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 1.35rem;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15);
+    }
+    .bg-blue { background: linear-gradient(135deg, #5d8af0, #3b67c0); }
+    .bg-green { background: linear-gradient(135deg, #68c49a, #2c9b6a); }
+    .bg-purple { background: linear-gradient(135deg, #9e8cf0, #6f5bd1); }
+    .bg-gray { background: linear-gradient(135deg, #b8c3d8, #8193b2); }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+    .section-head h3 { margin: 0; font-size: 1.3rem; }
+    .section-head span { color: var(--muted); font-size: 0.92rem; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 16px;
+    }
+    .table th, .table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(95, 114, 154, 0.12);
+      text-align: left;
+    }
+    .table th {
+      background: rgba(79,125,213,0.08);
+      color: var(--primary-dark);
+      font-size: 0.95rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .badge.ok { background: rgba(44,155,106,0.12); color: var(--success); }
+    .badge.off { background: rgba(217,90,90,0.12); color: var(--danger); }
+    .badge.neutral { background: rgba(79,125,213,0.12); color: var(--primary-dark); }
+
+    .radio-list, .check-list { display: grid; gap: 12px; }
+    .radio-item, .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.8);
+      border: 1px solid rgba(79,125,213,0.12);
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 54px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #c2cde6;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 4px;
+      top: 4px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+    .switch input:checked + .slider { background-color: var(--primary); }
+    .switch input:checked + .slider:before { transform: translateX(24px); }
+
+    .footer-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(140%);
+      min-width: 260px;
+      max-width: 90vw;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(31,42,68,0.94);
+      color: white;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s ease;
+      z-index: 50;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .login-note {
+      margin-top: 14px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1100px) {
+      .grid-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .two-col, .auth-card, .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+    }
+    @media (max-width: 720px) {
+      .main { padding: 12px; }
+      .hero { flex-direction: column; align-items: stretch; }
+      .grid-cards { grid-template-columns: 1fr; }
+      .auth-form, .auth-brand { padding: 28px 22px; }
+      .topbar { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <section id="loginView" class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-badge">
+          <div class="logo-mark" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 12.5C8 9.46243 10.4624 7 13.5 7H24.5C27.5376 7 30 9.46243 30 12.5V23.5C30 26.5376 27.5376 29 24.5 29H13.5C10.4624 29 8 26.5376 8 23.5V12.5Z" stroke="white" stroke-width="2" opacity="0.85"/>
+              <path d="M11 24L15.5 16.5L20 20L25 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="15.5" cy="16.5" r="2" fill="white" opacity="0.95"/>
+              <circle cx="20" cy="20" r="2" fill="white" opacity="0.95"/>
+              <circle cx="25" cy="12" r="2" fill="white" opacity="0.95"/>
+            </svg>
+          </div>
+          RPG Solutions
+        </div>
+        <h1>Sistema de Gestión de Datos</h1>
+        <p>
+          Plataforma simulada para la protección, respaldo y administración segura de la información empresarial,
+          con módulos de acceso, usuarios, reportes y configuración.
+        </p>
+        <div class="chip-row">
+          <span class="chip">Respaldos automáticos</span>
+          <span class="chip">Control de acceso</span>
+          <span class="chip">Reportes</span>
+        </div>
+      </div>
+      <div class="auth-form">
+        <h2 class="panel-title">Iniciar Sesión</h2>
+        <p class="panel-subtitle">Ingresa al sistema con una cuenta autorizada para administrar la información.</p>
+
+        <div class="field">
+          <label for="username">Usuario</label>
+          <input id="username" class="input" type="text" placeholder="Usuario" value="Admin" />
+        </div>
+        <div class="field">
+          <label for="password">Contraseña</label>
+          <input id="password" class="input" type="password" placeholder="Contraseña" value="1234" />
+        </div>
+
+        <div class="auth-actions">
+          <button class="btn btn-primary" id="loginBtn">Iniciar sesión</button>
+          <button class="btn btn-secondary" id="forgotBtn">¿Olvidó su contraseña?</button>
+        </div>
+        <div class="login-note">Prototipo funcional de alta fidelidad para Proyecto de Ingeniería II.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP -->
+  <section id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand-mini">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 12.5C8 9.46243 10.4624 7 13.5 7H24.5C27.5376 7 30 9.46243 30 12.5V23.5C30 26.5376 27.5376 29 24.5 29H13.5C10.4624 29 8 26.5376 8 23.5V12.5Z" stroke="white" stroke-width="2" opacity="0.85"/>
+            <path d="M11 24L15.5 16.5L20 20L25 12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="15.5" cy="16.5" r="2" fill="white" opacity="0.95"/>
+            <circle cx="20" cy="20" r="2" fill="white" opacity="0.95"/>
+            <circle cx="25" cy="12" r="2" fill="white" opacity="0.95"/>
+          </svg>
+        </div>
+        <div>
+          <strong>Sistema de Gestión de Datos</strong>
+          <span>RPG Solutions</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navegación principal">
+        <button class="active" data-page="inicio">🏠 Inicio</button>
+        <button data-page="respaldos">💾 Respaldos</button>
+        <button data-page="usuarios">👥 Usuarios</button>
+        <button data-page="reportes">📊 Reportes</button>
+        <button data-page="configuracion">⚙️ Configuración</button>
+        <button id="logoutBtn">🚪 Salir</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong>Estado del sistema</strong><br />
+        <span id="systemStateText">Activo</span><br />
+        <span id="backupStateText">Último respaldo: 20/06/2077</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="title-block">
+          <h2 id="pageTitle">Bienvenido, Administrador</h2>
+          <p id="pageSubtitle">Gestiona respaldos, usuarios, reportes y configuración del sistema.</p>
+        </div>
+        <div class="user-pill">
+          <span>Admin</span>
+          <span aria-hidden="true">◉</span>
+        </div>
+      </header>
+
+      <!-- INICIO -->
+      <section class="page active" id="page-inicio">
+        <div class="card hero">
+          <div>
+            <h3>Panel principal</h3>
+            <p>
+              Este sistema permite administrar de forma centralizada la información de RPG Solutions,
+              protegiendo los datos con respaldos, control de accesos y monitoreo de actividades.
+            </p>
+            <div class="status-row">
+              <span class="status ok">Sistema activo</span>
+              <span class="status info">Respaldo automático disponible</span>
+              <span class="status warn">Revisión periódica recomendada</span>
+            </div>
+          </div>
+          <div class="toolbar">
+            <button class="btn btn-primary" onclick="goPage('respaldos')">Ir a respaldos</button>
+            <button class="btn btn-secondary" onclick="goPage('usuarios')">Gestionar usuarios</button>
+          </div>
+        </div>
+
+        <div class="grid-cards">
+          <div class="card feature-card" onclick="goPage('respaldos')">
+            <div class="icon bg-green">💾</div>
+            <h4>Respaldos</h4>
+            <p>Gestionar respaldo de datos</p>
+          </div>
+          <div class="card feature-card" onclick="goPage('usuarios')">
+            <div class="icon bg-blue">👤</div>
+            <h4>Usuarios</h4>
+            <p>Administrar usuarios del sistema</p>
+          </div>
+          <div class="card feature-card" onclick="goPage('reportes')">
+            <div class="icon bg-purple">📈</div>
+            <h4>Reportes</h4>
+            <p>Generar reportes y auditoría</p>
+          </div>
+          <div class="card feature-card" onclick="goPage('configuracion')">
+            <div class="icon bg-gray">⚙️</div>
+            <h4>Configuración</h4>
+            <p>Ajustes y seguridad del sistema</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESPALDOS -->
+      <section class="page" id="page-respaldos">
+        <div class="section-head">
+          <h3>Gestión de respaldos</h3>
+          <span>Control de copias de seguridad y programación automática</span>
+        </div>
+        <div class="two-col">
+          <div class="card soft">
+            <h4 style="margin-top:0">Estado del respaldo</h4>
+            <div class="status-row">
+              <span class="status ok">Activo</span>
+              <span class="status info" id="lastBackupLabel">Último respaldo: 20/06/2077</span>
+            </div>
+            <div style="height: 18px"></div>
+            <button class="btn btn-primary" id="backupNowBtn">Realizar respaldo ahora</button>
+            <div style="height: 10px"></div>
+            <button class="btn btn-secondary" id="scheduleBackupBtn">Programar respaldo automático</button>
+            <div class="footer-note">Al activar la programación, el sistema simula el respaldo diario de información.</div>
+          </div>
+          <div class="card soft">
+            <h4 style="margin-top:0">Historial de respaldos</h4>
+            <table class="table" aria-label="Historial de respaldos">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="backupHistoryBody">
+                <tr><td>20/06/2077</td><td><span class="badge ok">Exitoso</span></td><td>Automático</td></tr>
+                <tr><td>19/06/2077</td><td><span class="badge ok">Exitoso</span></td><td>Automático</td></tr>
+                <tr><td>18/06/2077</td><td><span class="badge off">Pendiente</span></td><td>Manual</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- USUARIOS -->
+      <section class="page" id="page-usuarios">
+        <div class="section-head">
+          <h3>Usuarios del sistema</h3>
+          <span>Administración de accesos y roles</span>
+        </div>
+        <div class="card soft">
+          <div class="toolbar" style="margin-bottom:14px; justify-content:space-between; align-items:center;">
+            <div>
+              <strong>Listado de usuarios</strong>
+              <div class="footer-note" style="margin-top:4px;">Crear, editar y controlar estado de acceso.</div>
+            </div>
+            <button class="btn btn-primary" id="createUserBtn">+ Crear usuario</button>
+          </div>
+          <table class="table" aria-label="Usuarios del sistema">
+            <thead>
+              <tr>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody">
+              <tr>
+                <td>Admin</td>
+                <td>Admin</td>
+                <td><span class="badge ok">Activo</span></td>
+                <td><button class="btn btn-secondary" data-edit-user="Admin">Editar</button></td>
+              </tr>
+              <tr>
+                <td>Juan</td>
+                <td>Usuario</td>
+                <td><span class="badge ok">Activo</span></td>
+                <td><button class="btn btn-secondary" data-edit-user="Juan">Editar</button></td>
+              </tr>
+              <tr>
+                <td>Juana</td>
+                <td>Usuario</td>
+                <td><span class="badge off">Inactivo</span></td>
+                <td><button class="btn btn-secondary" data-edit-user="Juana">Editar</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- REPORTES -->
+      <section class="page" id="page-reportes">
+        <div class="section-head">
+          <h3>Reportes del sistema</h3>
+          <span>Generación de reportes y trazabilidad de actividad</span>
+        </div>
+        <div class="two-col">
+          <div class="card soft">
+            <strong>Seleccione el tipo de reporte</strong>
+            <div style="height: 14px"></div>
+            <div class="radio-list">
+              <label class="radio-item"><input type="radio" name="reportType" value="Acceso al sistema" checked /> Acceso al sistema</label>
+              <label class="radio-item"><input type="radio" name="reportType" value="Historial de respaldos" /> Historial de respaldos</label>
+              <label class="radio-item"><input type="radio" name="reportType" value="Actividad de usuarios" /> Actividad de usuarios</label>
+            </div>
+            <div style="height: 16px"></div>
+            <div class="toolbar">
+              <button class="btn btn-primary" id="generateReportBtn">Generar reporte</button>
+              <button class="btn btn-secondary" id="downloadPdfBtn">Descargar PDF</button>
+            </div>
+          </div>
+          <div class="card soft">
+            <strong>Vista previa de reporte</strong>
+            <p class="footer-note">Resultado simulado para demostrar funcionalidad del prototipo.</p>
+            <div class="card" style="margin-top:12px; background: rgba(79,125,213,0.06); border-color: rgba(79,125,213,0.1);">
+              <h4 id="reportPreviewTitle" style="margin-top:0">Reporte: Acceso al sistema</h4>
+              <p id="reportPreviewText" style="margin-bottom:0; color: var(--muted); line-height:1.6;">
+                Se registran los accesos realizados por los usuarios autorizados en el periodo seleccionado.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONFIGURACION -->
+      <section class="page" id="page-configuracion">
+        <div class="section-head">
+          <h3>Configuración</h3>
+          <span>Seguridad, automatización y frecuencia de respaldo</span>
+        </div>
+        <div class="two-col">
+          <div class="card soft">
+            <strong>Seguridad</strong>
+            <div style="height: 12px"></div>
+            <div class="check-list">
+              <div class="check-item">
+                <span style="min-width: 140px; font-weight:700;">Cambiar contraseña</span>
+                <button class="btn btn-secondary" id="changePasswordBtn">Activar</button>
+              </div>
+              <div class="check-item">
+                <span style="min-width: 140px; font-weight:700;">Respaldo automático</span>
+                <label class="switch" title="Activar o desactivar respaldo automático">
+                  <input id="autoBackupToggle" type="checkbox" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="card soft">
+            <strong>Frecuencia</strong>
+            <div style="height: 12px"></div>
+            <div class="radio-list">
+              <label class="radio-item"><input type="radio" name="freq" value="Diario" checked /> Diario</label>
+              <label class="radio-item"><input type="radio" name="freq" value="Semanal" /> Semanal</label>
+              <label class="radio-item"><input type="radio" name="freq" value="Mensual" /> Mensual</label>
+            </div>
+            <div style="height: 16px"></div>
+            <button class="btn btn-primary" id="saveConfigBtn">Guardar cambios</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const loginView = document.getElementById('loginView');
+    const appView = document.getElementById('appView');
+    const loginBtn = document.getElementById('loginBtn');
+    const forgotBtn = document.getElementById('forgotBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const toast = document.getElementById('toast');
+
+    const pageTitle = document.getElementById('pageTitle');
+    const pageSubtitle = document.getElementById('pageSubtitle');
+
+    const pages = {
+      inicio: {
+        title: 'Bienvenido, Administrador',
+        subtitle: 'Gestiona respaldos, usuarios, reportes y configuración del sistema.'
+      },
+      respaldos: {
+        title: 'Gestión de respaldos',
+        subtitle: 'Control de copias de seguridad y programación automática.'
+      },
+      usuarios: {
+        title: 'Usuarios del sistema',
+        subtitle: 'Administración de cuentas, roles y estado de acceso.'
+      },
+      reportes: {
+        title: 'Reportes del sistema',
+        subtitle: 'Generación de reportes y seguimiento de actividad.'
+      },
+      configuracion: {
+        title: 'Configuración',
+        subtitle: 'Seguridad, automatización y frecuencia del respaldo.'
+      }
+    };
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function goPage(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(`page-${page}`).classList.add('active');
+      document.querySelectorAll('.nav button[data-page]').forEach(btn => btn.classList.remove('active'));
+      const activeNav = document.querySelector(`.nav button[data-page="${page}"]`);
+      if (activeNav) activeNav.classList.add('active');
+      pageTitle.textContent = pages[page].title;
+      pageSubtitle.textContent = pages[page].subtitle;
+      showToast(`Sección abierta: ${pages[page].title}`);
+    }
+
+    window.goPage = goPage;
+
+    loginBtn.addEventListener('click', () => {
+      const username = document.getElementById('username').value.trim();
+      if (!username) {
+        showToast('Ingresa un usuario para continuar.');
+        return;
+      }
+      loginView.classList.add('hidden');
+      appView.classList.remove('hidden');
+      showToast(`Bienvenido, ${username}.`);
+    });
+
+    forgotBtn.addEventListener('click', () => {
+      showToast('Simulación: se envió un enlace de recuperación.');
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      appView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      showToast('Sesión cerrada correctamente.');
+    });
+
+    document.querySelectorAll('.nav button[data-page]').forEach(btn => {
+      btn.addEventListener('click', () => goPage(btn.dataset.page));
+    });
+
+    document.getElementById('backupNowBtn').addEventListener('click', () => {
+      const now = new Date();
+      const date = now.toLocaleDateString('es-CO');
+      document.getElementById('backupStateText').textContent = `Último respaldo: ${date}`;
+      document.getElementById('lastBackupLabel').textContent = `Último respaldo: ${date}`;
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${date}</td><td><span class="badge ok">Exitoso</span></td><td>Manual</td>`;
+      const tbody = document.getElementById('backupHistoryBody');
+      tbody.prepend(row);
+      showToast('Respaldo realizado exitosamente.');
+    });
+
+    document.getElementById('scheduleBackupBtn').addEventListener('click', () => {
+      showToast('Respaldo automático programado.');
+    });
+
+    document.getElementById('createUserBtn').addEventListener('click', () => {
+      const name = prompt('Nombre del nuevo usuario:');
+      if (!name) return;
+      const role = prompt('Rol del usuario (Admin/Usuario):', 'Usuario') || 'Usuario';
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${name}</td>
+        <td>${role}</td>
+        <td><span class="badge ok">Activo</span></td>
+        <td><button class="btn btn-secondary" data-edit-user="${name}">Editar</button></td>
+      `;
+      document.getElementById('usersBody').prepend(row);
+      bindEditButtons();
+      showToast(`Usuario ${name} creado.`);
+    });
+
+    function bindEditButtons() {
+      document.querySelectorAll('[data-edit-user]').forEach(btn => {
+        btn.onclick = () => showToast(`Edición simulada de usuario: ${btn.dataset.editUser}`);
+      });
+    }
+    bindEditButtons();
+
+    const reportDescriptions = {
+      'Acceso al sistema': 'Se registran los accesos realizados por los usuarios autorizados en el periodo seleccionado.',
+      'Historial de respaldos': 'Se muestran las copias de seguridad ejecutadas, su estado y el tipo de respaldo.',
+      'Actividad de usuarios': 'Se presenta el registro de acciones realizadas por los usuarios dentro del sistema.'
+    };
+
+    document.querySelectorAll('input[name="reportType"]').forEach(input => {
+      input.addEventListener('change', () => {
+        document.getElementById('reportPreviewTitle').textContent = `Reporte: ${input.value}`;
+        document.getElementById('reportPreviewText').textContent = reportDescriptions[input.value];
+      });
+    });
+
+    document.getElementById('generateReportBtn').addEventListener('click', () => {
+      const selected = document.querySelector('input[name="reportType"]:checked').value;
+      showToast(`Reporte generado: ${selected}`);
+    });
+    document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+      showToast('Simulación: PDF preparado para descarga.');
+    });
+
+    document.getElementById('changePasswordBtn').addEventListener('click', () => {
+      showToast('Simulación: opción de cambio de contraseña activada.');
+    });
+
+    document.getElementById('autoBackupToggle').addEventListener('change', (e) => {
+      showToast(e.target.checked ? 'Respaldo automático activado.' : 'Respaldo automático desactivado.');
+    });
+
+    document.getElementById('saveConfigBtn').addEventListener('click', () => {
+      const frequency = document.querySelector('input[name="freq"]:checked').value;
+      showToast(`Configuración guardada. Frecuencia: ${frequency}.`);
+    });
+
+    // Optional keyboard shortcut for demo
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !loginView.classList.contains('hidden')) {
+        showToast('Usa el botón Iniciar sesión para entrar al sistema.');
+      }
+    });
+  </script>
+</body>
+</html>
